@@ -1,0 +1,4 @@
+cohort,std_var,raw_var,key_std,source_file,label
+share,household,hhid4,raw_key,All Waves Coverscreen Release 9.0.0/sharewX_rel9-0-0_gv_allwaves_cv_r.dta,
+hrs,household,h10hhid,rand_hhidpn,RAND HRS Longitudinal File 2020/randhrs1992_2020v2.dta,
+elsa,household,hh4hhid,id,UKDA-5050-stata/stata/stata13_se/h_elsa_g3.dta,

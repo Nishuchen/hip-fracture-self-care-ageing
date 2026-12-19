@@ -1,0 +1,6 @@
+std_var,wave,rule,interval_evidence,role
+y_hipfx,4,Exclude recorded hip or femoral fracture history at baseline,Apply baseline history screen,Eligibility
+y_hipfx,5-8,Count first positive interval report OR positive PH006d14 even if the interval response is negative or missing,Use mapped PH072_4 and PH071_4 and where available PH075_4 after dispute checks,First recorded fracture
+interval_positive,5-8,Among first fracture reports classify those with affirmative interval evidence after adjudication,Do not re-enter follow-up after a broad-only report,Descriptive split in S2 and S8
+broad_only,5-8,PH006d14 positive with no accepted interval report including explicit no and disputed history,No inference about fracture date,Descriptive split in S2 and S8
+y_comp,5-8,First reported hip or femoral fracture or concurrent difficulties in all of bed transfer and toileting and bathing,Death takes precedence over either and fracture takes precedence over simultaneous ADL,Composite of first records

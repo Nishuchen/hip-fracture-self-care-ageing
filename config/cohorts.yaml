@@ -1,0 +1,148 @@
+project: "ortho_tte_engine_v1"
+min_age_baseline: 60
+pooling_mode: "parallel_only"
+
+# Relative to the project root. Each study has its own read-only input folder.
+phase0:
+  root: "../cohort-inputs"
+  read_only: true
+  scan_roots:
+    charls: "charls"
+    elsa: "elsa"
+    share: "share"
+    hrs: "hrs"
+
+stage1:
+  status: "COMPLETED"
+  allow_real_calibration: true
+  allow_real_bootstrap: false
+  thresholds: [60, 65]
+  deferred: ["CHARLS W6", "ELSA W11", "HRS 2022"]
+  audit_roots: ["charls", "elsa", "share", "hrs"]
+  adl_threshold: 3
+  # Descriptive operationalisations, not approval of a final clinical endpoint.
+  lower_limb_common: ["bed", "toilet", "bath"]
+  lower_limb_items: ["walk", "bed", "toilet", "bath"]
+  basic_common: ["bed", "toilet", "bath", "dress", "eat"]
+  baseline_exclusion: "known prior hip fracture or >=3 common basic ADL difficulties; unknowns separate"
+  red_flag_window: "k=0..3 while event-free; additionally report all observed decision visits through k=4"
+
+stage2:
+  status: "STAGE2_PREPARATION"
+  allow_real_calibration: true
+  allow_real_bootstrap: false
+  protocol_route: "config/protocol_route2.yaml"
+  age_cutoff: 65
+  calibration_nsimul: 50000
+  calibration_nsamples: 0
+  calibration_sim_data_b: true
+  calibration_threshold_pp: 2.0
+  calibration_max_rounds: 3
+  cdm_dir: "data/02_cdm_person_period"
+  cohort_windows:
+    charls: {waves: [1, 2, 3, 4, 5], max_k: 4, active_nodes: ["fall_prev", "mob_lim", "depress_bin"], mvpa_active: false}
+    elsa:   {waves: [4, 5, 6], max_k: 2, active_nodes: ["fall_prev", "mob_lim", "depress_bin", "mvpa"], mvpa_active: true, role: "4yr_short_term_external_validation"}
+    share:  {waves: [4, 5, 6, 7, 8], max_k: 4, active_nodes: ["fall_prev", "mob_lim", "depress_bin", "mvpa"], mvpa_active: true, sensitivity_waves: [4, 5, 6], sensitivity_max_k: 2}
+    hrs:    {waves: [10, 11, 12, 13, 14], max_k: 4, active_nodes: ["fall_prev", "mob_lim", "depress_bin", "mvpa"], mvpa_active: true}
+  share_sensitivity_cdm: "share_4y_pp.rds"
+  charls_mvpa: "not_imputed_as_MAR_and_not_active_in_main_route2"
+  hrs_baseline_physical: "W10 primary; strict prior W9 fallback when W10 missing; retain all W10 interviewees"
+  elsa_death_window: "hard_truncate_at_W6"
+  share_w7_routing: "W7 mn103_ route retained; design-MAR m=5 MI for W7 MVPA/depress; W4-W6 zero-routing sensitivity stored as share_4y_pp.rds"
+  bootstrap_locked: false
+  stage3:
+    status: "ACTIVE"
+    allow_real_bootstrap: true
+    bootstrap_locked: false
+    n_bootstrap_single_imp: 500
+    n_bootstrap_per_imp_m5: 100
+    nsimul_bootstrap: 10000
+    nsimul_point: 50000
+    n_workers_max: 8
+    cluster_unit_charls: "household/individual cluster-consistent; householdID prefix of id retained for resampling block"
+    layerB_forbidden_interventions: ["mob_lim"]
+  charls_wealth_mi: "household-level mice PMM m=5; 997/3709 missing handled, no deletion; edu_lvl complete SES sensitivity retained"
+
+cohorts:
+  hrs:
+    status: "ENABLED_STAGE1"
+    enabled: true
+    pooling_mode: "parallel_only"
+    source: {root_key: "hrs", raw_subdir: "Raw_data", access: "read_only", enabled: true}
+    waves_main: [10, 11, 12, 13, 14]
+    survey_years_main: [2010, 2012, 2014, 2016, 2018]
+    baseline_exam_lookback_wave: 9
+    depression_scale: "CESD8"
+    depression_cutoff: 4
+    fall_recall_months: 24
+    files:
+      longitudinal: "RAND HRS Longitudinal File 2020/randhrs1992_2020v2.dta"
+      harmonized: "Gateway Harmonized HRS/H_HRS_d.dta"
+      tracker: "Cross-Wave Tracker File/trk2020tr_r.dta"
+      end_of_life: "Gateway Harmonized HRS End of Life/H_HRS_EOL_a.dta"
+      exits: "RAND HRS ExitPost-Exit Interview and Finder Files 2020/randhrsexit1994_2020v1_STATA.zip"
+      finder: "RAND HRS ExitPost-Exit Interview and Finder Files 2020/randhrsexitfinder1994_2020v1_STATA.zip"
+    variable_mapping: "config/variable_map/hrs_map.csv"
+    baseline_exam_selection: "W10 first; baseline-only W9 fallback audited, never use W11+"
+  charls:
+    enabled: true
+    primary_sources: ["main_wave_dirs", "harmonized_reference"]
+    extended_sensitivity_enabled: false
+    source: {root_key: "charls", raw_subdir: "Raw_data", access: "read_only", enabled: true}
+    inventory_paths:
+      main_wave_dirs: ["2011charls", "2013charls", "2015charls", "2018charls", "2020charls"]
+      harmonized_reference: "Harmonized_CHARLS_D/H_CHARLS_D_Data.dta"
+      mortality: ["2013charls/Exit_Interview.dta", "2013charls/Verbal_Autopsy.dta", "2015charls/Sample_Infor.dta", "2018charls/Sample_Infor.dta", "2020charls/Sample_Infor.dta", "2020charls/Exit_Module.dta"]
+      w6_status: "NOT_FOUND_EXTENDED_SENSITIVITY_ON_HOLD"
+    waves_main: [1, 2, 3, 4, 5]          # 2011, 2013, 2015, 2018, 2020 (k = 0..4)
+    waves_ext_sens: [4, 5, 6]            # W4-W6 全样本 MVPA 敏感性验证
+    interval_note: "W3->W4 为 3 年间隔，模型中用 factor(k) 自动吸收各波次间隔差异"
+    measured_exam_waves: [1, 2, 3]
+    mvpa_subsample_50pct_waves: [1, 2, 3]
+    fall_recall_months: 24
+    depression_scale: "CESD10"
+    depression_cutoff: 10
+  elsa:
+    enabled: true
+    baseline_covariates:
+      omit: ["urban_rural"]
+      substitute: "region_base"
+      region_source: "W4 Core: GOR (Government Office Region)"
+      interpretation: "Nominal region proxy only, not a rural/urban binary. If no valid observations omit; no imputed geography."
+      retain: ["wealth_q", "edu_lvl"]
+    source: {root_key: "elsa", raw_subdir: "Raw_data", access: "read_only", enabled: true}
+    inventory_paths:
+      preferred_tree: "UKDA-5050-stata/stata/stata13_se"
+      main_interviews: ["wave4/wave_4_elsa_data_v3.dta", "wave5/wave_5_elsa_data_v4.dta", "wave6/wave_6_elsa_data_v2.dta", "wave7/wave_7_elsa_data.dta", "wave8/wave_8_elsa_data_eul_v2.dta"]
+      baseline_nurse: "wave4/wave_4_nurse_data.dta"
+      combined_nurse: "elsa_nurse_w8w9_data_eul.dta"
+      harmonized: "h_elsa_g3.dta"
+      end_of_life: "h_elsa_eol_a2.dta"
+      core_verified_through: 10
+      urban_rural: "OMIT_USE_W4_GOR_IF_OBSERVED"
+      mortality_after_w6: "AUDIT_IWSTAT_RADYEAR_EOL_W4_W9"
+    waves_main: [4, 5, 6, 7, 8]          # W4 起具完整基线护士访视实测握力与 BMI
+    nurse_visit_full_waves: [2, 4, 6, 11]
+    nurse_visit_half_waves: [8, 9]
+    no_nurse_visit_waves: [1, 3, 5, 7, 10]
+    fall_min_age: 60
+    fall_recall_months: 24
+    fall_recall_months_by_wave: {W4: 12, W5: 24, W6: 24, W7: 24, W8: 24}
+    mortality_limitation: "G.3 Index through W5; EOL additionally W6; W7-W9 ascertainment gap"
+    depression_scale: "CESD8"
+    depression_cutoff: 4
+  share:
+    enabled: true
+    source: {root_key: "share", raw_subdir: "Raw_data", access: "read_only", enabled: true}
+    inventory_paths:
+      regular_release: "9.0.0"
+      waves_checked: [4, 5, 6, 7, 8, 9]
+      regular_template: "Wave {wave} Release 9.0.0/sharew{wave}_rel9-0-0_{module}.dta"
+      modules_checked: ["cv_r", "gs", "xt", "br", "ph", "mh", "hc", "gv_health"]
+      coverscreen: "All Waves Coverscreen Release 9.0.0/sharewX_rel9-0-0_gv_allwaves_cv_r.dta"
+    waves_main: [4, 5, 6, 7, 8]          # 跳过无常规健康访视的 W3 SHARELIFE
+    measured_grip_all_regular_waves: true
+    bmi_source: "self_reported"
+    fall_recall_months: 6
+    depression_scale: "EUROD"
+    depression_cutoff: 4

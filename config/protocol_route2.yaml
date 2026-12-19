@@ -1,0 +1,90 @@
+protocol_id: "route2_cross_national_causal_decomposition_v1"
+status: "STAGE3_ACTIVE_BOOTSTRAP_UNLOCKED"
+locked_bootstrap: false
+date_recorded: "2026-12-17"
+
+title: "Cross-National Causal Decomposition of Wealth and Sex Disparities in Hip Fracture and Severe Functional Disability"
+
+primary_route: "route2_health_inequality_decomposition"
+design:
+  parallel_cohorts: ["charls", "elsa", "share", "hrs"]
+  individual_pooling: "PROHIBITED"
+  main_windows:
+    charls: {waves: [1, 2, 3, 4, 5], intervals: 4, years_approx: 9}
+    hrs: {waves: [10, 11, 12, 13, 14], intervals: 4, years_approx: 8}
+    share: {waves: [4, 5, 6, 7, 8], intervals: 4, years_approx: 8}
+    elsa: {waves: [4, 5, 6], intervals: 2, years_approx: 4, role: "short_term_external_validation"}
+  sensitivity_windows:
+    share_w4w6: {waves: [4, 5, 6], intervals: 2, years_approx: 4, role: "zero_skipping_window_compared_with_elsa"}
+    charls_w1w3_mvpa: "EXCLUDED_FROM_MAIN_DUE_TO_DESIGN_MISSINGNESS"
+
+eligibility:
+  age_min: 65
+  age_rule: "All four primary analyses use baseline age >=65; no 60-64 primary sensitivity in HRS."
+  exclude_baseline_hip_fracture: true
+  exclude_severe_baseline_adl: true
+  severe_baseline_adl_rule: "five common basic ADL difficulties >=3; unknowns handled explicitly in Stage 1"
+  boundary: "strictly baseline k=0; no post-baseline eligibility selection"
+
+outcomes:
+  primary: "y_comp"
+  primary_definition: "incident hip fracture OR bed/toilet/bath lower-limb basic ADL all three restricted (lower3)"
+  secondary_hard_endpoint: "y_hipfx"
+  competing_event: "d_death"
+  death_handling: "all-cause death; first-event truncation; no rows after y_comp or d_death"
+
+time_varying_nodes:
+  common: ["fall_prev", "mob_lim", "depress_bin"]
+  enhanced_mvpa_cohorts: ["hrs", "share", "elsa"]
+  mvpa_charls: "INACTIVE_NOT_IMPUTED_AS_MAR"
+  inactive_auxiliary: ["joint_pain", "cvd_dm_new"]
+  causal_order:
+    charls: ["fall_prev", "mob_lim", "depress_bin"]
+    elsa: ["fall_prev", "mob_lim", "depress_bin", "mvpa"]
+    share: ["fall_prev", "mob_lim", "depress_bin", "mvpa"]
+    hrs: ["fall_prev", "mob_lim", "depress_bin", "mvpa"]
+
+stratification:
+  marginal_wealth: "wealth_q quartile Q1-Q4; Q1 poorest vs Q4 richest primary contrast"
+  marginal_sex: "Female vs Male"
+  key_cross_groups: ["Female x Q1", "Male x Q4", "Male x Q1"]
+  wealth_construction: "baseline household net wealth quartiles within each cohort analytic cohort; main CDM retains Q1-Q4"
+
+causal_decomposition:
+  layer_A_competing_death:
+    engine: "gfoRmula"
+    total_disparity: {compevent_cens: false, label: "Total Disparity with explicit competing death"}
+    controlled_direct: {compevent_cens: true, label: "Controlled Direct Disparity eliminating death competition"}
+    targets:
+      - "female longevity-disability paradox"
+      - "SHARE European male Q4 vs Q1 hip-fracture inversion"
+  layer_B_intervenable_pathways:
+    engine: "gfoRmula"
+    M1_common: "time-varying depression control below cohort cutoff + prior fall/mobility limitation prevention/management"
+    M2_enhanced: "M1 + regular MVPA attainment (HRS/SHARE/ELSA only; not CHARLS)"
+    estimand: "absolute reduction in orthopaedic disability gap and residual structural disparity after aligning disadvantaged group to target clinical threshold / advantaged group"
+
+stage2_calibration_gate:
+  engine: "gfoRmula NICE natural course"
+  nsimul: 50000
+  nsamples: 0
+  sim_data_b: true
+  threshold_pp: 2.0
+  outcomes_checked: ["y_comp", "y_hipfx", "d_death"]
+  nodes_checked_common: ["fall_prev", "mob_lim", "depress_bin"]
+  nodes_checked_enhanced_cohorts: ["hrs", "share", "elsa"]
+  strata_checked: ["Male", "Female", "Wealth Q1", "Wealth Q4"]
+  max_rounds: 3
+  allowed_refinements:
+    - "age spline splines::ns(age_base, df=3)"
+    - "sex x wealth x time interactions"
+    - "sex x wealth interactions"
+  failure_policy: "stop and report if any core overall or core-stratum absolute deviation >=2.0 pp after round 3"
+  bootstrap: "STAGE3"
+
+data_handling:
+  charls_wealth_missing: "No official imputed wealth/PCE substitute exists (precheck 2026-12-17); household-level PMM multiple imputation via mice in Stage 2 CDM (m=5), 2,846 households, negative net wealth retained, wealth quartiles recomputed within each imputation; complete edu_lvl sensitivity retained"
+  charls_wealth_sensitivity: "Preserve complete-case wealth N=2,712 and no-missing education SES track (edu_lvl 3,709/3,709) for Stage 3; never backfill baseline with W2 wealth"
+  share_w7_routing: "W7 mn103_ SHARELIFE life history interview is explicit routing variable; design-MAR multiple imputation (m=5) for W7 MVPA/eurodcat using W6 and baseline predictors, retain W7 route and W3 SHARELIFE indicator; fall_prev/mob unaffected; W4-W6 zero-routing sensitivity track retained"
+  hrs_baseline_physical: "W10 primary, W9 strictly pre-baseline fallback for missing; retain all W10 interviewees; sensitivities W10-only, W9-backfill, exclude zero grip/BMI<10"
+  missing_data_policy: "Stage 2 CDM: CHARLS wealth household mice m=5; SHARE W7 design-MAR m=5; other item missing single completed within cohort via LOCF/prevalence or baseline median/unknown category; no deletion of the 997 CHARLS wealth-missing respondents; no rows after first non-interview/death/composite event"

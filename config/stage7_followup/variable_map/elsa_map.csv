@@ -1,0 +1,9 @@
+std_var,raw_var,default_value,required,note,wave,source_file,label,coding,evidence
+im_w4,r4iwindm,,TRUE,,4,UKDA-5050-stata/stata/stata13_se/h_elsa_g3.dta,,,
+flag_w4,r4iwindf,,TRUE,,4,UKDA-5050-stata/stata/stata13_se/h_elsa_g3.dta,,,
+im_w5,r5iwindm,,TRUE,,5,UKDA-5050-stata/stata/stata13_se/h_elsa_g3.dta,,,
+flag_w5,r5iwindf,,TRUE,,5,UKDA-5050-stata/stata/stata13_se/h_elsa_g3.dta,,,
+interval_w5,r5hips,,TRUE,,5,UKDA-5050-stata/stata/stata13_se/h_elsa_g3.dta,,,
+im_w6,r6iwindm,,TRUE,,6,UKDA-5050-stata/stata/stata13_se/h_elsa_g3.dta,,,
+flag_w6,r6iwindf,,TRUE,,6,UKDA-5050-stata/stata/stata13_se/h_elsa_g3.dta,,,
+interval_w6,r6hips,,TRUE,,6,UKDA-5050-stata/stata/stata13_se/h_elsa_g3.dta,,,

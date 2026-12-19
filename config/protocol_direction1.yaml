@@ -1,0 +1,27 @@
+target_reporting_standard: "TARGET 2025 (21-item checklist)"
+title_framing: "Observational emulation of a target trial"
+
+eligibility:
+  min_age: 60
+  exclude_baseline_hip_fracture: true
+  exclude_severe_baseline_adl: true       # 基础 ADL 受限 >= 3 项排除
+
+strategies:
+  S0_natural_course: "Empirical natural course"
+  S1_universal_mvpa: "Static: maintain regular MVPA (= 1) at all waves"
+  S2_dynamic_mvpa: "Dynamic absorbing stepped-care: initiate and sustain MVPA (= 1) once red-flag trigger fires (joint_pain == 1 | fall_prev == 1 | mob_lim == 1)"
+  S3_dynamic_multidomain: "Dynamic absorbing stepped-care: S2 + maintain depress_bin == 0 once trigger fires"
+
+estimation:
+  primary_engine: "gfoRmula"
+  triangulation_engines: ["gfoRmulaICE", "lmtp"]
+  primary_contrast: "Total effect (compevent_cens = FALSE)"
+  secondary_contrast: "Controlled direct effect (compevent_cens = TRUE)"
+  mc_size_calibration: 50000
+  mc_size_bootstrap: 10000
+  bootstrap_resamples: 500
+  ci_method: "percentile"
+  seed: 20261217
+
+qc_gates:
+  natural_course_max_abs_diff_pp: 2.0

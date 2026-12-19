@@ -1,0 +1,11 @@
+std_var,raw_var,default_value,required,note,wave,source_file,label,coding,evidence
+iy_w1,r1iwy,,TRUE,,1,Harmonized_CHARLS_D/H_CHARLS_D_Data.dta,,,
+im_w1,r1iwm,,TRUE,,1,Harmonized_CHARLS_D/H_CHARLS_D_Data.dta,,,
+iy_w2,r2iwy,,TRUE,,2,Harmonized_CHARLS_D/H_CHARLS_D_Data.dta,,,
+im_w2,r2iwm,,TRUE,,2,Harmonized_CHARLS_D/H_CHARLS_D_Data.dta,,,
+iy_w3,r3iwy,,TRUE,,3,Harmonized_CHARLS_D/H_CHARLS_D_Data.dta,,,
+im_w3,r3iwm,,TRUE,,3,Harmonized_CHARLS_D/H_CHARLS_D_Data.dta,,,
+iy_w4,r4iwy,,TRUE,,4,Harmonized_CHARLS_D/H_CHARLS_D_Data.dta,,,
+im_w4,r4iwm,,TRUE,,4,Harmonized_CHARLS_D/H_CHARLS_D_Data.dta,,,
+iy_w5,iyear,,TRUE,,5,2020charls/Sample_Infor.dta,,,
+im_w5,imonth,,TRUE,,5,2020charls/Sample_Infor.dta,,,
